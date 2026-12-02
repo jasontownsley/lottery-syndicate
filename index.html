@@ -101,6 +101,8 @@
   }
   .stat-value{ font-family:'Fraunces',serif; font-size:clamp(18px,3.2vw,26px); font-weight:600; }
   .stat-label{ font-size:11.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; }
+  .stat-sub{ font-size:12.5px; color:var(--text-dim); margin-top:2px; }
+  .stat-sub b{ color:var(--text); font-weight:600; }
 
   /* ---- next draws ---- */
   .next-draws{ display:flex; gap:16px; flex-wrap:wrap; }
@@ -241,6 +243,7 @@
       meta: "Tuesdays & Fridays · 8:00pm",
       drawDays: [2,5],
       drawHour: 20,
+      price: 2.50, // per line (official price)
       lines: [
         { id:"A", numbers:[15,17,23,26,31], stars:[6,8] },
         { id:"B", numbers:[16,19,28,30,36], stars:[7,8] }
@@ -251,6 +254,7 @@
       meta: "Wednesdays & Saturdays · 8:00pm",
       drawDays: [3,6],
       drawHour: 20,
+      price: 2.00, // per line, covers both rounds (official price)
       lines: [
         { id:"A", numbers:[8,15,17,23,26,31] },
         { id:"B", numbers:[8,16,19,28,30,36] }
@@ -385,8 +389,10 @@
 
   function renderStats(){
     var el = document.getElementById('stats-bar');
-    var totalWon = 0, best = null, freebies = 0;
+    var totalWon = 0, best = null, freebies = 0, spent = 0;
     DRAWS.forEach(function(draw){
+      var game = LINES[draw.game];
+      if (game) spent += game.lines.length * game.price;
       var drawTotal = 0;
       draw.lines.forEach(function(l){
         if (l.freebie) freebies++;
@@ -405,7 +411,8 @@
       '<div class="stat"><span class="stat-value">'+DRAWS.length+'</span><span class="stat-label">Draws logged</span></div>' +
       '<div class="stat"><span class="stat-value">'+(best?GBP.format(best.prize):'—')+'</span><span class="stat-label">Best draw</span></div>' +
       '<div class="stat"><span class="stat-value">'+freebies+'</span><span class="stat-label">Free Lucky Dips</span></div>' +
-      '<div class="stat"><span class="stat-value">'+since+'</span><span class="stat-label">Tracking since</span></div>';
+      '<div class="stat"><span class="stat-value">'+since+'</span><span class="stat-label">Tracking since</span>' +
+        '<span class="stat-sub"><b>'+GBP.format(spent)+'</b> spent on tickets</span></div>';
   }
 
   function numsStrFor(draw){
